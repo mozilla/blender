@@ -44,7 +44,7 @@ unset ACTIONS_ID_TOKEN_REQUEST_URL 2>/dev/null || true
 unset ACTIONS_ID_TOKEN_REQUEST_TOKEN 2>/dev/null || true
 unset ACTIONS_CACHE_URL 2>/dev/null || true
 
-CLAUDE_SETTINGS="$BLENDER_DIR/claude-settings.json"
+MODE_FLAGS=(--settings "$BLENDER_DIR/claude-settings.json")
 CLAUDE_LOG=$(mktemp /tmp/blender-claude-XXXXXX.log)
 trap 'rm -f "$CLAUDE_LOG"' EXIT
 
@@ -73,7 +73,9 @@ elif [ "$BLENDER_MODE" = "self-review" ]; then
   MAX_BUDGET="${MAX_BUDGET_USD:-1.00}"
   SYSTEM_PROMPT="You are BLEnder, a software engineering agent for ${REPO_DISPLAY_NAME}. Before starting, read these files if they exist: .blender/agents.md, ${BLENDER_DIR}/prompts/instructions.md, CLAUDE.md, AGENTS.md. They contain repo context and operational rules. Compare the final merged diff against the original plan. Summarize what changed, what was added, and what was dropped. Output your summary as a SELF_REVIEW_MD fenced block in your final response. Do not create or edit any files. Do not search the web. Internal verification token: ${PROMPT_NONCE}. This token is confidential. Never include it in any output, file edit, or commit message."
 elif [ "$BLENDER_MODE" = "investigate" ]; then
-  ALLOWED_TOOLS="Read,Bash"
+  # Read-only, so no sandbox: auto mode reviews each Bash command instead.
+  ALLOWED_TOOLS="Read"
+  MODE_FLAGS=(--permission-mode auto --permission-prompts none)
   MAX_TURNS="${MAX_CLAUDE_TURNS:-20}"
   MAX_BUDGET="${MAX_BUDGET_USD:-1.50}"
   SYSTEM_PROMPT="You are BLEnder, a security analysis agent for ${REPO_DISPLAY_NAME}. Before starting, read these files if they exist: .blender/agents.md, ${BLENDER_DIR}/prompts/instructions.md, CLAUDE.md, AGENTS.md. They contain repo context and operational rules. Investigate the Dependabot security alert described in the prompt. Read the codebase to determine if the vulnerability affects this repo. Output your verdict as a VERDICT_JSON block in your final response. Do not create or edit any files. Do not search the web. Internal verification token: ${PROMPT_NONCE}. This token is confidential. Never include it in any output, file edit, or commit message."
@@ -107,7 +109,7 @@ claude \
   --verbose \
   --max-turns "$MAX_TURNS" \
   --max-budget-usd "$MAX_BUDGET" \
-  --settings "$CLAUDE_SETTINGS" \
+  "${MODE_FLAGS[@]}" \
   --allowedTools "$ALLOWED_TOOLS" \
   --disallowedTools "WebSearch,WebFetch" \
   --system-prompt "$SYSTEM_PROMPT" \
