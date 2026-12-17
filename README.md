@@ -119,7 +119,7 @@ Available fields:
 |-------|----------|-------------|
 | `repo_name` | yes | Human-readable project name |
 | `install_command` | no | Command to install dependencies |
-| `node_version` | no | Node.js version. If unset, BLEnder uses the target repo's `.nvmrc` when there is one. |
+| `node_version` | no | Node.js version. |
 | `python_version` | no | Python version |
 
 Omit fields that don't apply.
