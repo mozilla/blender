@@ -119,7 +119,7 @@ Available fields:
 |-------|----------|-------------|
 | `repo_name` | yes | Human-readable project name |
 | `install_command` | no | Command to install dependencies |
-| `node_version` | no | Node.js version |
+| `node_version` | no | Node.js version. |
 | `python_version` | no | Python version |
 
 Omit fields that don't apply.
