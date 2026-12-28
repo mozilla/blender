@@ -128,8 +128,12 @@ runs:
           echo "Error: No config found at $CONFIG_FILE"
           exit 1
         fi
+        node_version=$(yq '.node_version // ""' "$CONFIG_FILE")
+        if [ -z "$node_version" ] && [ -f "${CHECKOUT_PATH}/.nvmrc" ]; then
+          node_version=$(tr -d '[:space:]' < "${CHECKOUT_PATH}/.nvmrc")
+        fi
         {
-          echo "node_version=$(yq '.node_version // ""' "$CONFIG_FILE")"
+          echo "node_version=$node_version"
           echo "python_version=$(yq '.python_version // ""' "$CONFIG_FILE")"
           echo "install_command=$(yq '.install_command // ""' "$CONFIG_FILE")"
           echo "repo_name=$(yq '.repo_name // ""' "$CONFIG_FILE")"
